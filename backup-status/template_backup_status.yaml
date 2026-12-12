@@ -1,0 +1,90 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 4700da56ec07404a83549a7741afd6c0
+      name: CoraxIT
+  templates:
+    - uuid: 34bac1b2000e48f7b35dcb4411d56c24
+      template: 'backup status'
+      name: 'backup status'
+      groups:
+        - name: CoraxIT
+      items:
+        - uuid: 6db9cacfc78f4bfc8bf928e048039404
+          name: 'Backup maintenance status'
+          type: TRAP
+          key: backup.maintenance
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          allowed_hosts: '{$ALLOWED.HOSTS}'
+          description: |
+            return status from the last run of prune & check
+            ok -> no errors
+            everything else -> problem
+          triggers:
+            - uuid: 2b52d5d27cf649e686828c9b54a1aa79
+              expression: 'last(/backup status/backup.maintenance)<>"ok"'
+              name: 'Backup maintenance {ITEM.LASTVALUE1}'
+              opdata: '{ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'errors with backing up files'
+        - uuid: 14748dd256ee4a44934e3ff784c98f87
+          name: 'Backup push off-site status'
+          type: TRAP
+          key: backup.offsite
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          allowed_hosts: '{$ALLOWED.HOSTS}'
+          description: |
+            return status from the last run of the script to copy restic backups off-site 
+            ok -> no errors
+            everything else -> problem
+          triggers:
+            - uuid: 563b5c8d9a5d42cca61b8824e3b8cf3f
+              expression: 'last(/backup status/backup.offsite)<>"ok"'
+              name: 'Backup push off-site {ITEM.LASTVALUE1}'
+              priority: WARNING
+              description: 'errors pushing backups off-site'
+        - uuid: 88f74f6d07754634bd33a1e4018c05f7
+          name: 'Backup status databases'
+          type: TRAP
+          key: backup.status.db
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          allowed_hosts: '{$ALLOWED.HOSTS}'
+          description: |
+            return status from the last run of the backup script to backup databases
+            ok -> no errors
+            everything else -> problem
+          triggers:
+            - uuid: d7bf126ec3bf4d56ab33bd06cfd446bc
+              expression: 'last(/backup status/backup.status.db)<>"ok"'
+              name: 'Backup databases failed {ITEM.LASTVALUE1}'
+              opdata: '{ITEM.LASTVALUE1}'
+              priority: HIGH
+              description: 'errors with backing up databases'
+        - uuid: d7f431a3a12b479f9d52584c231d9bd8
+          name: 'Backup status files'
+          type: TRAP
+          key: backup.status.files
+          delay: '0'
+          value_type: CHAR
+          trends: '0'
+          allowed_hosts: '{$ALLOWED.HOSTS}'
+          description: |
+            return status from the last run of the backup script to backup files
+            ok -> no errors
+            everything else -> problem
+          triggers:
+            - uuid: b5390a38740148899b75004fd6739f63
+              expression: 'last(/backup status/backup.status.files)<>"ok"'
+              name: 'Backup files failed {ITEM.LASTVALUE1}'
+              opdata: '{ITEM.LASTVALUE1}'
+              priority: HIGH
+              description: 'errors with backing up files'
+      macros:
+        - macro: '{$ALLOWED.HOSTS}'
+          description: 'allowed host to receive data from'

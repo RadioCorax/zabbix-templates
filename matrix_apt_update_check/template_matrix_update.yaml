@@ -1,0 +1,30 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 4700da56ec07404a83549a7741afd6c0
+      name: CoraxIT
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: Templates
+  templates:
+    - uuid: 8d37699cbcb843979d574fb61951adbe
+      template: 'Matrix update check'
+      name: 'Matrix update check'
+      groups:
+        - name: CoraxIT
+        - name: Templates
+      items:
+        - uuid: 98c200cda4944d8e972832f74f061486
+          name: MatrixUpdates
+          key: matrix.updates
+          delay: '900'
+          history: 90d
+          tags:
+            - tag: Application
+              value: APT
+            - tag: Application
+              value: Matrix
+          triggers:
+            - uuid: 51982031493446f99d71c695d69f3866
+              expression: 'last(/Matrix update check/matrix.updates)>0'
+              name: 'Matrix update available on {HOST.NAME}'
+              priority: WARNING

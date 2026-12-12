@@ -1,0 +1,47 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 4700da56ec07404a83549a7741afd6c0
+      name: CoraxIT
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: Templates
+  templates:
+    - uuid: ab900107205f48a5a79f6e83aaf610b9
+      template: 'apt update check'
+      name: 'apt update check'
+      groups:
+        - name: CoraxIT
+        - name: Templates
+      items:
+        - uuid: 7e25def970a84995b72a546bdb02c5c5
+          name: 'Security Updates'
+          key: apt.security
+          delay: '900'
+          history: 90d
+          tags:
+            - tag: Application
+              value: APT
+        - uuid: 61b656de95544835984db066a375465a
+          name: 'Non-Critical Updates'
+          key: apt.updates
+          delay: '900'
+          history: 90d
+          tags:
+            - tag: Application
+              value: APT
+  triggers:
+    - uuid: e2fdafc15f5b4d5da61b2bbdadcb1735
+      expression: 'last(/apt update check/apt.security)>0 and last(/apt update check/apt.updates)>0'
+      name: '{ITEM.LASTVALUE1} security and {ITEM.LASTVALUE2} regular updates on {HOST.NAME}'
+      priority: WARNING
+      manual_close: 'YES'
+    - uuid: 61d9a47e71914a21ab18499d2fe1f4c2
+      expression: 'last(/apt update check/apt.updates)>0 and last(/apt update check/apt.security)=0'
+      name: '{ITEM.LASTVALUE} regular updates on {HOST.NAME}'
+      priority: INFO
+      manual_close: 'YES'
+    - uuid: c1083010fed846a199220a0685a7e998
+      expression: 'last(/apt update check/apt.security)>0 and last(/apt update check/apt.updates)=0'
+      name: '{ITEM.LASTVALUE} security updates on {HOST.NAME}'
+      priority: WARNING
+      manual_close: 'YES'
