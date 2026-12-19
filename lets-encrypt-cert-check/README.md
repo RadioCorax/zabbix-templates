@@ -6,7 +6,7 @@ monitor the expiry date of your lets encrypt certificats with automatic LLD dete
 
 ### monitored machine
 - copy `certs.conf` to: `/etc/zabbix/zabbix_agent2.d/`
-- copy `certcollect.sh`and `getdate.sh` to:  `/usr/lib/zabbix/externalscripts/`
+- copy `certcollect.sh` to:  `/usr/lib/zabbix/externalscripts/`
 - set the right permissions:
 
 ```

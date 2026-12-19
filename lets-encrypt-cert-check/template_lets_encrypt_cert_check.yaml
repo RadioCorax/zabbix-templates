@@ -15,31 +15,52 @@ zabbix_export:
         - name: certificate
         - name: CoraxIT
         - name: Templates
+      items:
+        - uuid: b11f4c754ca749078e3383d2626cea90
+          name: 'Collect certificates'
+          key: le.certs.collect
+          delay: 3h
+          history: 7d
+          value_type: TEXT
+          trends: '0'
       discovery_rules:
         - uuid: 07930d04d3b54b23959893c76997747d
-          name: 'Collect domains'
-          key: collect.le.certs
-          delay: 1h
+          name: 'Discover certificates'
+          type: DEPENDENT
+          key: le.certs.discovery
+          delay: '0'
           lifetime_type: DELETE_IMMEDIATELY
           lifetime: '0'
           item_prototypes:
             - uuid: e5fa668fadaf4c158900f97fabf5c9f5
-              name: 'expiry date {{#DOMAIN}.iregsub("/([^/]*)$", \1)}'
-              key: 'getdate.le.certs[{#DOMAIN}]'
-              delay: 1h
+              name: 'Expiry date {#DOMAIN}'
+              type: DEPENDENT
+              key: 'le.certs.expiry[{#DOMAIN}]'
+              delay: '0'
               trends: '0'
               units: unixtime
+              preprocessing:
+                - type: JSONPATH
+                  parameters:
+                    - '$.[?(@.name=="{#DOMAIN}")].expiry.first()'
+              master_item:
+                key: le.certs.collect
               trigger_prototypes:
                 - uuid: 31472be0d30647d79ec400480360f626
-                  expression: 'last(/Lets Encrypt cert check/getdate.le.certs[{#DOMAIN}]) < now()'
+                  expression: 'last(/Lets Encrypt cert check/le.certs.expiry[{#DOMAIN}]) < now()'
                   name: 'Certificate: SSL certificate expired'
-                  event_name: '{{#DOMAIN}.iregsub("/([^/]*)$", \1)} certificate is expired'
+                  event_name: '{#DOMAIN} certificate is expired'
                   priority: HIGH
                 - uuid: 8616b3395055465abdb209cb8cc9186d
-                  expression: '(last(/Lets Encrypt cert check/getdate.le.certs[{#DOMAIN}]) - now()) / 86400 < {$CERT.EXPIRY.WARN}'
+                  expression: '(last(/Lets Encrypt cert check/le.certs.expiry[{#DOMAIN}]) - now()) / 86400 < {$CERT.EXPIRY.WARN}'
                   name: 'Certificate: SSL certificate expires soon'
-                  event_name: '{{#DOMAIN}.iregsub("/([^/]*)$", \1)} certificate expires soon (less than {$CERT.EXPIRY.WARN} days)'
+                  event_name: '{#DOMAIN} certificate expires soon (less than {$CERT.EXPIRY.WARN} days)'
                   priority: AVERAGE
+          master_item:
+            key: le.certs.collect
+          lld_macro_paths:
+            - lld_macro: '{#DOMAIN}'
+              path: $.name
       macros:
         - macro: '{$CERT.EXPIRY.WARN}'
           value: '7'
